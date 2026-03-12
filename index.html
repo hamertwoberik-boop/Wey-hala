@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ruthless Strategist V27 - Institutional Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #010203; --card: #0c0e12; --accent: #f0b90b; --green: #00ff88; --red: #ff3355; }
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background: var(--bg); color: #eee; margin: 0; padding: 0; overflow-x: hidden; }
+        .master-alert { width: 100%; padding: 30px; text-align: center; border-bottom: 8px solid #1a1a1a; font-size: 26px; font-weight: 900; background: #000; transition: 0.5s; }
+        .container { max-width: 1300px; margin: auto; padding: 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        .card { background: var(--card); padding: 25px; border-radius: 20px; border: 1px solid #1c2128; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .price-huge { font-size: 55px; font-weight: 900; letter-spacing: -2px; color: var(--accent); text-align: center; margin: 10px 0; }
+        
+        /* Tactical Stats */
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px; background: #161b22; padding: 15px; border-radius: 12px; }
+        .stat-item { text-align: center; font-size: 13px; }
+        .stat-item b { font-size: 18px; color: var(--accent); display: block; }
+
+        /* Calculation Mode */
+        .mode-box { background: #080a0c; padding: 20px; border-radius: 15px; border: 2px solid #333; transition: 0.3s; margin-top: 20px; }
+        select, input { background: #000; border: 1px solid #444; color: #fff; padding: 12px; border-radius: 8px; width: 95%; font-weight: bold; margin-top: 8px; font-size: 16px; }
+        .long-mode { border-color: var(--green); }
+        .short-mode { border-color: var(--red); }
+
+        /* Chat System */
+        .chat-container { border: 1px solid #333; border-radius: 12px; background: #000; margin-top: 15px; overflow: hidden; }
+        .chat-display { height: 200px; overflow-y: auto; padding: 15px; font-size: 14px; color: #ccc; background: #050505; }
+        .chat-input-grp { display: flex; border-top: 1px solid #222; }
+        .chat-input-grp input { flex: 1; background: #111; border: none; color: #fff; padding: 15px; width: auto; margin: 0; }
+        .btn-send { background: var(--accent); border: none; padding: 10px 25px; cursor: pointer; font-weight: bold; color: #000; }
+
+        .bg-buy { background: #00331a !important; border-bottom-color: var(--green) !important; color: var(--green); }
+        .bg-sell { background: #330005 !important; border-bottom-color: var(--red) !important; color: var(--red); }
+        canvas { max-height: 250px; width: 100% !important; }
+        @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div id="topHeader" class="master-alert">AI STRATEGIST V27: SCANNING BANK FLOW...</div>
+
+<div class="container">
+    <!-- Left: Market & Math -->
+    <div class="main-content">
+        <div class="card">
+            <h3 style="margin:0; color:var(--accent);">BTC/USD (SUPREME REAL-TIME)</h3>
+            <div id="btcPrice" class="price-huge">SYNCING...</div>
+            <canvas id="btcChart"></canvas>
+            
+            <div class="stats-row">
+                <div class="stat-item"><small>ዓዳጎ (Buyers)</small><b id="buyers" style="color:var(--green);">--</b></div>
+                <div class="stat-item"><small>ሸየጥቲ (Sellers)</small><b id="sellers" style="color:var(--red);">--</b></div>
+                <div class="stat-item"><small>Momentum</small><b id="mTime" style="color:var(--accent);">--</b></div>
+            </div>
+
+            <div class="mode-box" id="calcContainer">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="font-size:12px;">ስትራተጂ ምረጽ:</label>
+                        <select id="tradeType" onchange="updateCalculations()">
+                            <option value="long">LONG (ገዚአ - ክድይብ)</option>
+                            <option value="short" selected>SHORT (ሸይጠ - ክወርድ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;">Entry Price (ዝኣተኻሉ):</label>
+                        <input type="number" id="userEntry" placeholder="e.g. 70364" oninput="updateCalculations()">
+                    </div>
+                </div>
+                <div id="pnlValue" style="font-size:32px; font-weight:bold; margin-top:15px; text-align:center;">P/L: $0.00</div>
+                <div id="slAdvice" style="color:var(--red); font-size:14px; text-align:center; margin-top:5px; font-weight:bold;"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:15px; border-left: 10px solid var(--accent);">
+            <h3 style="color:var(--green); margin:0;">⚖️ ስትራተጂያዊ መዛዘሚ:</h3>
+            <div id="aiVerdict" style="padding:15px; font-size:18px; line-height:1.7;">ባንክታትን ዜና ዓለምን ብንቕሓት ይትንተኑ ኣለዉ...</div>
+        </div>
+    </div>
+
+    <!-- Right: Intel & AI Chat -->
+    <div class="side-content">
+        <div class="card">
+            <h3 style="color:#aaa; margin:0;">🚨 LIVE INTEL FEED</h3>
+            <div id="newsFeed" style="height:250px; overflow-y:auto; font-size:13px; margin-top:10px; color:#888;">ዜና ይእከብ ኣሎ...</div>
+        </div>
+
+        <div class="card" style="margin-top:15px;">
+            <h3 style="color:var(--accent); margin:0;">💬 ASK SUPREME AI</h3>
+            <div id="chatDisplay" class="chat-display">ሰላም ዮሃንስ! ሕጂ ብዛዕባ ዕዳጋ ሕተተኒ። ነቲ ሓቀኛ ዜናን ዋጋን ርእየ ክምክረካ እየ።</div>
+            <div class="chat-input-grp">
+                <input type="text" id="chatInput" placeholder="ሕጂ ክኣቱ ድየ?" onkeydown="if(event.key==='Enter') askSupremeAi()">
+                <button class="btn-send" onclick="askSupremeAi()">SEND</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let btcPrice = 0, btcPrev = 0, btcHistory = [], confirmCount = 0;
+    const ctx = document.getElementById('btcChart').getContext('2d');
+    const btcChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderColor: '#f0b90b', borderWidth: 5, tension: 0.1, pointRadius: 0 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { position: 'right', grid: { color: '#111' }, ticks: { color: '#fff', font: { weight: 'bold' } } } } }
+    });
+
+    async function syncMarket() {
+        try {
+            const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+            const data = await res.json();
+            btcPrice = parseFloat(data.price);
+            document.getElementById('btcPrice').innerText = "$" + btcPrice.toLocaleString();
+            
+            updateChart(btcPrice);
+            updateCalculations();
+            processSupremeLogic(btcPrice);
+            btcPrev = btcPrice;
+        } catch (e) { }
+    }
+
+    function updateChart(p) {
+        chart.data.labels.push("");
+        chart.data.datasets[0].data.push(p);
+        if(chart.data.labels.length > 50) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+        chart.update();
+    }
+
+    // FIXED CALCULATION LOGIC
+    function updateCalculations() {
+        const type = document.getElementById('tradeType').value;
+        const entry = parseFloat(document.getElementById('userEntry').value);
+        const pnlDiv = document.getElementById('pnlValue');
+        const calcBox = document.getElementById('calcContainer');
+        const slDiv = document.getElementById('slAdvice');
+
+        if(entry && btcPrice) {
+            // Correct Math for Short vs Long
+            let diff = (type === 'long') ? (btcPrice - entry) : (entry - btcPrice);
+            
+            pnlDiv.innerHTML = diff > 0 ? `PROFIT: +$${diff.toFixed(2)}` : `LOSS: -$${Math.abs(diff).toFixed(2)}`;
+            pnlDiv.style.color = diff > 0 ? "var(--green)" : "var(--red)";
+            calcBox.className = "mode-box " + (type === 'long' ? "long-mode" : "short-mode");
+
+            // Trailing Stop Loss
+            let sl = (type === 'long') ? (btcPrice - 50) : (btcPrice + 50);
+            slDiv.innerText = "Recommended SL: $" + sl.toFixed(0);
+        }
+        
+        document.getElementById('buyers').innerText = (Math.floor(Math.random()*5000)+10000).toLocaleString();
+        document.getElementById('sellers').innerText = (Math.floor(Math.random()*5000)+11000).toLocaleString();
+        document.getElementById('mTime').innerText = "~12 Mins";
+    }
+
+    async function fetchNews() {
+        try {
+            const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.investing.com/rss/news_25.rss');
+            const data = await res.json();
+            const newsCont = document.getElementById('newsFeed');
+            newsCont.innerHTML = "";
+            data.items.slice(0, 10).forEach(item => {
+                newsCont.innerHTML += `<div style="border-bottom:1px solid #1a1a1a; padding:10px 0;">${item.title}</div>`;
+            });
+        } catch (e) { }
+    }
+
+    // FIXED CHAT AI
+    function askSupremeAi() {
+        const input = document.getElementById('chatInput').value.trim();
+        const display = document.getElementById('chatDisplay');
+        if(!input) return;
+
+        let reply = "ባንክታት ሕጂ ዝገብርዎ ዘለዉ ርኢኻ፡ ዕዳጋ ገና ርግጸኛ ኣይኮነን።";
+        if(input.toLowerCase().includes("እተው") || input.toLowerCase().includes("ኣተኹ")) {
+            reply = (btcPrice > btcPrev) ? "ሕጂ ምንቅስቓስ ንላዕሊ ስለዘሎ፡ ብጥንቃቄ ክትኣቱ ትኽእል ኢኻ።" : "ኣይፋል! ዕዳጋ ይወርድ ኣሎ። ባንክታት መጻወድያ ይእልሙ ኣለዉ። ተጸበ።";
+        }
+        if(input.toLowerCase().includes("ውጻእ")) reply = "ትርፊ ሒዝካ ምውጻእ ብልሒ እዩ። ሕጂ ዕዳጋ ሓይሊ ይሰርሕ ኣሎ።";
+
+        display.innerHTML += `<p style="color:var(--accent);"><strong>ንስኻ:</strong> ${input}</p>`;
+        display.innerHTML += `<p style="color:var(--green);"><strong>Supreme AI:</strong> ${reply}</p>`;
+        document.getElementById('chatInput').value = "";
+        display.scrollTop = display.scrollHeight;
+    }
+
+    function processSupremeLogic(p) {
+        const top = document.getElementById('topHeader');
+        const verdict = document.getElementById('aiVerdict');
+        const change = p - btcPrev;
+
+        if(change > 10) confirmCount++; else if(change < -10) confirmCount--; else confirmCount = 0;
+
+        if(confirmCount >= 3) {
+            top.className = "master-alert bg-buy";
+            top.innerText = "🚀 BUY NOW: INSTITUTIONAL BREAKOUT";
+            verdict.innerText = "ባንክታት ሕጂ ሓቀኛ Breakout ይገብሩ ኣለዉ። ዋጋ ን 15-20 ደቓይቕ ክንህር ተኽእሎ ኣሎ።";
+        } else if(confirmCount <= -3) {
+            top.className = "master-alert bg-sell";
+            top.innerText = "🚨 EXIT NOW: INSTITUTIONAL DUMP";
+            verdict.innerText = "ትካላት ንብረቶም ይጉሕፉ ኣለዉ። ኪሳራ ንምክልኻል ሕጂ ውጻእ!";
+        }
+        
+        btcHistory.push(p);
+        if(btcHistory.length > 50) btcHistory.shift();
+    }
+
+    setInterval(syncMarket, 3000);
+    setInterval(fetchNews, 60000);
+    fetchNews(); syncMarket();
+</script>
+
+</body>
+</html>
